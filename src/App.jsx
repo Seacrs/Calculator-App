@@ -25,7 +25,6 @@ export default function App(){
     }
 
   function select(selection){
-
     if(selection === 'AC'){
       setCurrent("0");
       setPrev(null);
@@ -65,9 +64,30 @@ export default function App(){
     }
 
     if(selection === '=' ){
+      if(operator === null || prev === null) return;
       setCurrent(calculate(operator, prev, current));
       setIsSecondNumber(true);
       setOperator(null);
+    }
+
+    if(selection === '%'){
+      if(current === "0") return;
+      else{
+        if(operator === '+' || operator === '-'){
+          let result = (Number(prev) * Number(current)) / 100;
+          setCurrent(result);
+        }
+        else{
+          let result = Number(current) / 100;
+          setCurrent(result)
+        }
+      }
+    }
+
+    if(selection === '+/-'){
+      if(current === "0") return;
+      let result = !current.includes('-') ? `-${current}`: `${current.slice(1)}`
+      setCurrent(result)
     }
   }
 
