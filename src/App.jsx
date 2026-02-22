@@ -2,25 +2,58 @@ import { clsx } from 'clsx'
 import { useState } from 'react'
 
 export default function App(){
-  const [input, setInput] = useState(0);
+  const [current, setCurrent] = useState("0");
+  const [prev, setPrev] = useState(null);
+  const [operator, setOperator] = useState(null);
+  const [isSecondNumber, setIsSecondNumber ]= useState(false);
+
   const buttons =['AC', '+/-', '%', '÷', '7', '8', '9','×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '=']
 
   function select(selection){
-    setInput(prev =>{
-      if(selection === 'AC'){
-        prev = 0
-        return prev
+    if(selection === 'AC'){
+      setCurrent("0");
+      setPrev(null);
+      setOperator(null);
+      setIsSecondNumber(false);
+    }
+    if(/[0-9.]/.test(selection)){
+      if(isSecondNumber){
+        setCurrent(selection);
+        setIsSecondNumber(false);
       }
-      if(typeof Number(selection )=== 'number'){
-        if(prev === 0){
-          prev = selection
-          return prev
-        }
-        else return prev+=selection
+      else if (current === "0") setCurrent(selection);
+      else if(current === "."){
+        if(selection === ".") return;
+        setCurrent(`${curr}.`);
       }
-      else return prev
-    })
+      else setCurrent(curr => curr + selection);
+    }
+
+    if(['÷', '×', '-', '+', '='].includes(selection)){
+      setOperator(selection)
+      setPrev(current);
+      setIsSecondNumber(true)
+    }
+
+    if(selection === '=' ){
+      if(operator === '+'){
+        setCurrent(value => Number(value) + Number(prev));
+      }
+      else if(operator === '-'){
+        setCurrent(value => Number(prev) - Number(value));
+      }
+      else if(operator === '×'){
+        setCurrent(value => Number(prev) * Number(value));
+      }
+      else if(operator === '÷'){
+        setCurrent(value => Number(prev) / Number(value))
+      }
+      setIsSecondNumber(true);
+      setOperator(null);
+    }
+
   }
+
   const buttonElements = buttons.map((button, index)=>{
     const isOperator  = ['÷', '×', '-', '+', '='].includes(button);
     const isZero = button === '0';
@@ -34,7 +67,7 @@ export default function App(){
   return (
     <main>
       <div>
-        <input type="text" name="calc-input" value={input} />
+        <input type="text" name="calc-input" value={current} />
       </div>
       <div className="container">
         {buttonElements}
