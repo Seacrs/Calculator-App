@@ -9,49 +9,66 @@ export default function App(){
 
   const buttons =['AC', '+/-', '%', '÷', '7', '8', '9','×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '=']
 
+  function calculate(operator, prev, current){
+    if(operator === '+'){
+        return Number(prev) + Number(current);
+      }
+      else if(operator === '-'){
+        return Number(prev) - Number(current);
+      }
+      else if(operator === '×'){
+        return Number(prev) * Number(current);
+      }
+      else if(operator === '÷'){
+        return Number(prev) / Number(current);
+      }
+    }
+
   function select(selection){
+
     if(selection === 'AC'){
       setCurrent("0");
       setPrev(null);
       setOperator(null);
       setIsSecondNumber(false);
     }
+
     if(/[0-9.]/.test(selection)){
       if(isSecondNumber){
         setCurrent(selection);
         setIsSecondNumber(false);
       }
-      else if (current === "0") setCurrent(selection);
-      else if(current === "."){
-        if(selection === ".") return;
-        setCurrent(`${curr}.`);
+      else if(selection === "."){
+        if(current.includes(".")) return;
+        else setCurrent(`${current}.`);
       }
+      else if (current === "0") setCurrent(selection);
       else setCurrent(curr => curr + selection);
     }
 
-    if(['÷', '×', '-', '+', '='].includes(selection)){
-      setOperator(selection)
-      setPrev(current);
-      setIsSecondNumber(true)
+    if(['÷', '×', '-', '+'].includes(selection)){
+      if(!operator){
+        setOperator(selection);
+        setPrev(current);
+        setIsSecondNumber(true);
+      }
+      else if(isSecondNumber){
+        setOperator(selection);
+      }
+      else if(operator){
+        const result = calculate(operator, prev, current);
+        setCurrent(result)
+        setPrev(result);
+        setOperator(selection);
+        setIsSecondNumber(true);
+      }
     }
 
     if(selection === '=' ){
-      if(operator === '+'){
-        setCurrent(value => Number(value) + Number(prev));
-      }
-      else if(operator === '-'){
-        setCurrent(value => Number(prev) - Number(value));
-      }
-      else if(operator === '×'){
-        setCurrent(value => Number(prev) * Number(value));
-      }
-      else if(operator === '÷'){
-        setCurrent(value => Number(prev) / Number(value))
-      }
+      setCurrent(calculate(operator, prev, current));
       setIsSecondNumber(true);
       setOperator(null);
     }
-
   }
 
   const buttonElements = buttons.map((button, index)=>{
