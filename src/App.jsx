@@ -6,21 +6,21 @@ export default function App(){
   const [prev, setPrev] = useState(null);
   const [operator, setOperator] = useState(null);
   const [isSecondNumber, setIsSecondNumber ]= useState(false);
+  const [lastOperand, setLastOperand] = useState(null);
 
-  const buttons =['AC', '+/-', '%', '÷', '7', '8', '9','×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '=']
+
+  const buttons =['AC', '+/-', '%', '÷', '7', '8', '9','×', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '='];
 
   function calculate(operator, prev, current){
-    if(operator === '+'){
-        return Number(prev) + Number(current);
-      }
-      else if(operator === '-'){
-        return Number(prev) - Number(current);
-      }
-      else if(operator === '×'){
-        return Number(prev) * Number(current);
-      }
-      else if(operator === '÷'){
-        return Number(prev) / Number(current);
+    let a = Number(prev);
+    let b = Number(current);
+
+    if(operator === '+') return String(a + b);
+    if(operator === '-') return String(a - b);
+    if(operator === '×') return String(a * b);
+    if(operator === '÷'){
+      if(b === 0) return "Error"
+      return String(a / b);
       }
     }
 
@@ -36,6 +36,7 @@ export default function App(){
       if(isSecondNumber){
         setCurrent(selection);
         setIsSecondNumber(false);
+        setLastOperand(null);
       }
       else if(selection === "."){
         if(current.includes(".")) return;
@@ -64,10 +65,22 @@ export default function App(){
     }
 
     if(selection === '=' ){
+      if(operator === null && lastOperand === null) return;
+
+      if(lastOperand && operator !== null && isSecondNumber){
+        const result = calculate(operator, lastOperand, current);
+        setCurrent(result);
+        setPrev(result);
+        return;
+      }
+
       if(operator === null || prev === null) return;
-      setCurrent(calculate(operator, prev, current));
+
+      const result = calculate(operator, prev, current);
+      setCurrent(result);
+      setPrev(result);
+      setLastOperand(current);
       setIsSecondNumber(true);
-      setOperator(null);
     }
 
     if(selection === '%'){
@@ -87,7 +100,8 @@ export default function App(){
     if(selection === '+/-'){
       if(current === "0") return;
       let result = !current.includes('-') ? `-${current}`: `${current.slice(1)}`
-      setCurrent(result)
+      setCurrent(result);
+      setPrev(result);
     }
   }
 
